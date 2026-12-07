@@ -5,7 +5,7 @@ using FlowerDelivery.Consensus;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
-int brokenBuild = "ошибка";
+//int brokenBuild = "ошибка";
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
