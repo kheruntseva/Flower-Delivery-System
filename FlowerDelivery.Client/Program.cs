@@ -193,8 +193,8 @@ class Program
                 CustomerName = "Иван Петров"
             });
 
-            var result = await response.Content.ReadFromJsonAsync<JsonDocument>();
-            Console.WriteLine(result.RootElement.GetProperty("message").GetString());
+            using var result = await response.Content.ReadFromJsonAsync<JsonDocument>();
+            Console.WriteLine(result?.RootElement.GetProperty("message").GetString());
             Console.WriteLine($">>> {(response.IsSuccessStatusCode ? "ЗАКАЗ ПРИНЯТ" : "ЗАКАЗ ОТКЛОНЕН")}");
         }
         catch (Exception ex)
@@ -219,8 +219,8 @@ class Program
                 CustomerName = "Мария Сидорова"
             });
 
-            var result = await response.Content.ReadFromJsonAsync<JsonDocument>();
-            Console.WriteLine(result.RootElement.GetProperty("message").GetString());
+            using var result = await response.Content.ReadFromJsonAsync<JsonDocument>();
+            Console.WriteLine(result?.RootElement.GetProperty("message").GetString());
             Console.WriteLine($">>> {(response.IsSuccessStatusCode ? "ЗАКАЗ ПРИНЯТ" : "ЗАКАЗ ОТКЛОНЕН")}");
         }
         catch (Exception ex)

@@ -4,12 +4,13 @@ $ErrorActionPreference = 'Stop'
 $namespace = 'flower-lab10'
 
 function Kube {
-    $input | kubectl --context docker-desktop -n $namespace @args
+    kubectl --context docker-desktop -n $namespace @args
     if ($LASTEXITCODE) { throw "kubectl failed: $args" }
 }
 
-$ns = Kube create namespace $namespace --dry-run=client -o yaml
-$ns | Kube apply -f -
+if (!(Kube get namespace $namespace --ignore-not-found -o name)) {
+    Kube create namespace $namespace
+}
 $secret = Kube get secret flower-delivery-db --ignore-not-found -o name
 if (!$secret) {
     $password = [guid]::NewGuid().ToString('N')
@@ -19,15 +20,15 @@ if (!$secret) {
 
 Kube apply -f configmap.yaml -f postgres.yaml -f service.yaml
 Kube rollout status statefulset/flower-delivery-postgres --timeout=180s
-$deployment = Kube set image --local -f deployment.yaml "server=$Image" -o yaml
-$deployment | Kube apply -f -
+New-Item TestResults -ItemType Directory -Force | Out-Null
+Kube set image --local -f deployment.yaml "server=$Image" -o yaml | Set-Content TestResults/deployment.yaml -Encoding ASCII
+Kube apply -f TestResults/deployment.yaml
 Kube rollout status deployment/flower-delivery-server --timeout=180s
-Kube get deployment,pods,service -o wide
+Kube get 'deployment,pods,service' -o wide
 $deployed = Kube get deployment flower-delivery-server -o 'jsonpath={.spec.template.spec.containers[0].image}'
 if ($deployed -ne $Image) { throw "Unexpected deployed image: $deployed" }
 Write-Output "Deployed image: $deployed"
 
-New-Item TestResults -ItemType Directory -Force | Out-Null
 $forward = Start-Process kubectl -ArgumentList "--context docker-desktop -n $namespace port-forward svc/flower-delivery-server :8080 --address 127.0.0.1" -PassThru -WindowStyle Hidden -RedirectStandardOutput TestResults/forward.log -RedirectStandardError TestResults/forward-error.log
 try {
     $deadline = (Get-Date).AddSeconds(20)
