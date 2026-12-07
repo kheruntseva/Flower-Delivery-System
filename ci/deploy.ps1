@@ -22,7 +22,7 @@ Kube apply -f configmap.yaml -f postgres.yaml -f service.yaml
 Kube rollout status statefulset/flower-delivery-postgres --timeout=180s
 Kube wait --for=condition=Ready pod/flower-delivery-postgres-0 --timeout=60s
 New-Item TestResults -ItemType Directory -Force | Out-Null
-Kube set image --local -f deployment.yaml "server=$Image" -o yaml | Set-Content TestResults/deployment.yaml -Encoding ASCII
+Kube set image --local -f deployment.yaml "missing-server=$Image" -o yaml | Set-Content TestResults/deployment.yaml -Encoding ASCII
 Kube apply -f TestResults/deployment.yaml
 Kube rollout status deployment/flower-delivery-server --timeout=180s
 Kube get 'deployment,pods,service' -o wide
