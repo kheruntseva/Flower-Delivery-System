@@ -10,12 +10,15 @@
 | Среда | Windows, .NET SDK 9.0.200, Git 2.56.0.windows.4, Docker 28.3.3, kubectl 1.32.2 |
 | Kubernetes | Docker Desktop, контекст `docker-desktop`, пространство имён `flower-lab10` |
 | Локальная проверка | 1 проект xUnit, 68 тестов, 68 пройдено, 0 ошибок |
+| Локальный Jenkins | [Jenkins 2.580.2](http://127.0.0.1:9090/job/Flower-Delivery-CI-CD/), Java 21 |
 
 ## Git и Jenkins
 
 В конфигурации задания открой **Pipeline → Pipeline script from SCM → Git**. URL — `https://github.com/kheruntseva/Flower-Delivery-System.git`, ветка — `*/lab10`, Script Path — `Jenkinsfile`. Запуски выполняются вручную через **Build Now**. Дополнительно можно настроить Poll SCM, чтобы Jenkins проверял репозиторий по расписанию.
 
 В Git хранятся исходники, тесты, `FlowerDelivery.sln`, Dockerfile, манифесты Kubernetes и сценарии CI/CD. Коммит связывает исходный код с журналом сборки и тегом образа. Сервер находится в `FlowerDelivery.Server`, тесты — в `FlowerDelivery.Tests`, клиент — в `FlowerDelivery.Client`. На Windows-исполнителе Jenkins должны быть доступны Git, .NET 9 SDK, Docker и kubectl, а также контекст Docker Desktop.
+
+На компьютере, где настроена лабораторная, имя пользователя Jenkins — `lab10`. Пароль хранится вне репозитория в файле `%LOCALAPPDATA%\FlowerDeliveryLab10\admin-password.txt`. Если Jenkins остановлен, запусти `Start-Jenkins.ps1` из той же папки. При первом запуске задания Git не получил значение `GIT_CONFIG_VALUE_0` из окружения процесса. При запуске Jenkins скрипт убирает унаследованные переменные временной конфигурации Git.
 
 | Этап | Что показать в Jenkins |
 |---|---|

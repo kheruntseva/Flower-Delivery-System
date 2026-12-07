@@ -37,7 +37,8 @@ pipeline {
         stage('Package') {
             steps {
                 script {
-                    env.IMAGE = "flower-delivery-server:${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(12)}"
+                    def commit = bat(script: '@git rev-parse --short=12 HEAD', returnStdout: true).trim()
+                    env.IMAGE = "flower-delivery-server:${env.BUILD_NUMBER}-${commit}"
                 }
                 bat 'docker build -t %IMAGE% .'
                 bat 'docker image inspect %IMAGE% --format "{{.Id}} {{.RepoTags}}"'
