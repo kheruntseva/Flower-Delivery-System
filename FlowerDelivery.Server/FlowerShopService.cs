@@ -232,25 +232,18 @@ public sealed class FlowerShopService(string connectionString = "Host=localhost;
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
-        try
-        {
-            var customerId = await ExecuteReturningIdAsync(connection, transaction,
-                "INSERT INTO customers(full_name, phone) VALUES (@name, @phone) RETURNING id;", ct,
-                ("name", request.CustomerName.Trim()), ("phone", request.Phone.Trim()));
-            var bouquetId = await ExecuteReturningIdAsync(connection, transaction,
-                "INSERT INTO bouquets(name, flowers, price) VALUES (@name, @flowers, @price) RETURNING id;", ct,
-                ("name", request.BouquetName.Trim()), ("flowers", request.Flowers.Trim()), ("price", request.Price));
-            var orderId = await ExecuteReturningIdAsync(connection, transaction,
-                "INSERT INTO orders(customer_id, bouquet_id, status) VALUES (@customer, @bouquet, 'Created') RETURNING id;",
-                ct, ("customer", customerId), ("bouquet", bouquetId));
-            await transaction.CommitAsync(ct);
-            return new(200, true, "Заказ создан в PostgreSQL.", await GetOrderAsync(orderId, ct), FlowerEvents.OrderCreated);
-        }
-        catch
-        {
-            await transaction.RollbackAsync(CancellationToken.None);
-            throw;
-        }
+        var customerId = await ExecuteReturningIdAsync(connection, transaction,
+            "INSERT INTO customers(full_name, phone) VALUES (@name, @phone) RETURNING id;", ct,
+            ("name", request.CustomerName.Trim()), ("phone", request.Phone.Trim()));
+        var bouquetId = await ExecuteReturningIdAsync(connection, transaction,
+            "INSERT INTO bouquets(name, flowers, price) VALUES (@name, @flowers, @price) RETURNING id;", ct,
+            ("name", request.BouquetName.Trim()), ("flowers", request.Flowers.Trim()), ("price", request.Price));
+        var orderId = await ExecuteReturningIdAsync(connection, transaction,
+            "INSERT INTO orders(customer_id, bouquet_id, status) VALUES (@customer, @bouquet, 'Created') RETURNING id;",
+            ct, ("customer", customerId), ("bouquet", bouquetId));
+        var order = await GetOrderAsync(orderId, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return new(200, true, "Заказ создан в PostgreSQL.", order, FlowerEvents.OrderCreated);
     }
 
     private async Task<FlowerResponse> CustomizeBouquetAsync(CustomizeBouquetRequest request, CancellationToken ct)
@@ -262,26 +255,19 @@ public sealed class FlowerShopService(string connectionString = "Host=localhost;
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
-        try
-        {
-            await using var command = new NpgsqlCommand("""
-                UPDATE bouquets SET flowers = @flowers, ribbon_color = @ribbon, card_text = @card
-                FROM orders WHERE orders.id = @id AND bouquets.id = orders.bouquet_id;
-                UPDATE orders SET status = 'Bouquet prepared' WHERE id = @id;
-                """, connection, transaction);
-            command.Parameters.AddWithValue("id", request.OrderId);
-            command.Parameters.AddWithValue("flowers", request.Flowers.Trim());
-            command.Parameters.AddWithValue("ribbon", string.IsNullOrWhiteSpace(request.RibbonColor) ? "White" : request.RibbonColor.Trim());
-            command.Parameters.AddWithValue("card", (object?)request.CardText?.Trim() ?? DBNull.Value);
-            await command.ExecuteNonQueryAsync(ct);
-            await transaction.CommitAsync(ct);
-            return new(200, true, "Букет изменён.", await GetOrderAsync(request.OrderId, ct), FlowerEvents.BouquetPrepared);
-        }
-        catch
-        {
-            await transaction.RollbackAsync(CancellationToken.None);
-            throw;
-        }
+        await using var command = new NpgsqlCommand("""
+            UPDATE bouquets SET flowers = @flowers, ribbon_color = @ribbon, card_text = @card
+            FROM orders WHERE orders.id = @id AND bouquets.id = orders.bouquet_id;
+            UPDATE orders SET status = 'Bouquet prepared' WHERE id = @id;
+            """, connection, transaction);
+        command.Parameters.AddWithValue("id", request.OrderId);
+        command.Parameters.AddWithValue("flowers", request.Flowers.Trim());
+        command.Parameters.AddWithValue("ribbon", string.IsNullOrWhiteSpace(request.RibbonColor) ? "White" : request.RibbonColor.Trim());
+        command.Parameters.AddWithValue("card", (object?)request.CardText?.Trim() ?? DBNull.Value);
+        await command.ExecuteNonQueryAsync(ct);
+        var order = await GetOrderAsync(request.OrderId, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return new(200, true, "Букет изменён.", order, FlowerEvents.BouquetPrepared);
     }
 
     private async Task<FlowerResponse> AssignFloristAsync(AssignFloristRequest request, CancellationToken ct)
@@ -323,25 +309,18 @@ public sealed class FlowerShopService(string connectionString = "Host=localhost;
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
-        try
-        {
-            await using var command = new NpgsqlCommand("""
-                INSERT INTO deliveries(order_id, address, delivery_date) VALUES (@id, @address, @date)
-                ON CONFLICT (order_id) DO UPDATE SET address = EXCLUDED.address, delivery_date = EXCLUDED.delivery_date;
-                UPDATE orders SET status = 'Delivery arranged' WHERE id = @id;
-                """, connection, transaction);
-            command.Parameters.AddWithValue("id", request.OrderId);
-            command.Parameters.AddWithValue("address", request.Address.Trim());
-            command.Parameters.AddWithValue("date", request.DeliveryDate.Date);
-            await command.ExecuteNonQueryAsync(ct);
-            await transaction.CommitAsync(ct);
-            return new(200, true, "Доставка оформлена.", await GetOrderAsync(request.OrderId, ct), FlowerEvents.DeliveryArranged);
-        }
-        catch
-        {
-            await transaction.RollbackAsync(CancellationToken.None);
-            throw;
-        }
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO deliveries(order_id, address, delivery_date) VALUES (@id, @address, @date)
+            ON CONFLICT (order_id) DO UPDATE SET address = EXCLUDED.address, delivery_date = EXCLUDED.delivery_date;
+            UPDATE orders SET status = 'Delivery arranged' WHERE id = @id;
+            """, connection, transaction);
+        command.Parameters.AddWithValue("id", request.OrderId);
+        command.Parameters.AddWithValue("address", request.Address.Trim());
+        command.Parameters.AddWithValue("date", request.DeliveryDate.Date);
+        await command.ExecuteNonQueryAsync(ct);
+        var order = await GetOrderAsync(request.OrderId, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return new(200, true, "Доставка оформлена.", order, FlowerEvents.DeliveryArranged);
     }
 
     private FlowerResponse BookBouquetInMemory(BookBouquetRequest request, int clientId)
@@ -413,7 +392,12 @@ public sealed class FlowerShopService(string connectionString = "Host=localhost;
     {
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(ct);
-        await using var command = new NpgsqlCommand($"{OrderQuery} WHERE o.id = @id;", connection);
+        return await GetOrderAsync(id, connection, null, ct);
+    }
+
+    private static async Task<Order> GetOrderAsync(int id, NpgsqlConnection connection, NpgsqlTransaction? transaction, CancellationToken ct)
+    {
+        await using var command = new NpgsqlCommand($"{OrderQuery} WHERE o.id = @id;", connection, transaction);
         command.Parameters.AddWithValue("id", id);
         await using var reader = await command.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct))

@@ -32,6 +32,7 @@ spec:
                   name: flower-delivery-db
                   key: ConnectionStrings__Postgres
           readinessProbe:
+            timeoutSeconds: 5
             httpGet:
               path: /
               port: 8080
