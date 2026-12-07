@@ -1,0 +1,11 @@
+.vs/
+.agents/
+.appdata/
+bin/
+obj/
+app/
+TestResults/
+*.user
+.env
+.env.*
+tree.txt

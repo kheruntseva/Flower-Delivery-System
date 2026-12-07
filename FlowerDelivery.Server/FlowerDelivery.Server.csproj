@@ -2,6 +2,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FlowerDelivery.Shared\FlowerDelivery.Shared.csproj" />
+    <ProjectReference Include="..\FlowerDelivery.PubSub\FlowerDelivery.PubSub.csproj" />
+    <ProjectReference Include="..\FlowerDelivery.Consensus\FlowerDelivery.Consensus.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="9.0.3" />
   </ItemGroup>
 
   <PropertyGroup>

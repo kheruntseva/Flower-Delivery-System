@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\build\FlowerDelivery.Server.props" />
-</Project>

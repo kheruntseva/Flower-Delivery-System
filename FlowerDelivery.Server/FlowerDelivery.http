@@ -1,0 +1,136 @@
+@baseUrl = http://localhost:5000
+
+###
+GET {{baseUrl}}/
+
+###
+POST {{baseUrl}}/api/reset?count=1
+
+###
+POST {{baseUrl}}/api/flowers
+Content-Type: application/json
+
+{
+  "operation": "BookBouquet",
+  "clientId": 1,
+  "data": { "quantity": 1 }
+}
+
+###
+POST {{baseUrl}}/api/flowers
+Content-Type: application/json
+
+{
+  "operation": "BookBouquet",
+  "clientId": 2,
+  "data": { "quantity": 1 }
+}
+
+###
+POST {{baseUrl}}/api/flowers
+Content-Type: application/json
+
+{
+  "operation": "CreateOrder",
+  "clientId": 1,
+  "data": {
+    "customerName": "Иван",
+    "phone": "+70000000000",
+    "bouquetName": "Розы",
+    "flowers": "Роза",
+    "price": 2500
+  }
+}
+
+###
+GET {{baseUrl}}/api/orders
+
+###
+GET {{baseUrl}}/api/db/status
+
+###
+POST {{baseUrl}}/api/reset?count=1
+
+###
+POST {{baseUrl}}/api/db/experiment/no-lock?clientId=1
+Content-Type: application/json
+
+{
+  "quantity": 1
+}
+
+###
+POST {{baseUrl}}/api/db/experiment
+Content-Type: application/json
+
+{
+  "useTransaction": false,
+  "simulateError": false
+}
+
+###
+POST {{baseUrl}}/api/db/experiment
+Content-Type: application/json
+
+{
+  "useTransaction": false,
+  "simulateError": true
+}
+
+###
+POST {{baseUrl}}/api/db/experiment
+Content-Type: application/json
+
+{
+  "useTransaction": true,
+  "simulateError": true
+}
+
+###
+POST {{baseUrl}}/api/db/experiment
+Content-Type: application/json
+
+{
+  "useTransaction": true,
+  "simulateError": false
+}
+
+###
+GET {{baseUrl}}/api/pubsub/status
+
+###
+GET {{baseUrl}}/api/pubsub/journal
+
+###
+POST {{baseUrl}}/api/flowers
+Content-Type: application/json
+
+{
+  "operation": "CreateOrder",
+  "clientId": 2,
+  "data": {
+    "customerName": "Анна",
+    "phone": "+70000000001",
+    "bouquetName": "Пионы",
+    "flowers": "Пион",
+    "price": 3200
+  }
+}
+
+###
+POST {{baseUrl}}/api/pubsub/subscribers/StockService/availability?available=false
+
+###
+POST {{baseUrl}}/api/pubsub/subscribers/StockService/availability?available=true
+
+###
+POST {{baseUrl}}/api/pubsub/retry
+
+###
+POST {{baseUrl}}/api/pubsub/brokers/Broker-A/availability?available=false
+
+###
+POST {{baseUrl}}/api/pubsub/brokers/Broker-A/availability?available=true
+
+###
+POST {{baseUrl}}/api/pubsub/subscribers/UnknownService/availability?available=false

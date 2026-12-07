@@ -28,6 +28,9 @@ public static class FlowerOperations
     public const string CustomizeBouquet = "CustomizeBouquet";
     public const string AssignFlorist = "AssignFlorist";
     public const string ArrangeDelivery = "ArrangeDelivery";
+    public const string BookBouquet = "BookBouquet";
+    public const string GetStatus = "GetStatus";
+    public const string GetTime = "GetTime";
 }
 
 public static class FlowerEvents

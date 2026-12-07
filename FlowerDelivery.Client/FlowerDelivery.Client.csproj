@@ -1,6 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\FlowerDelivery.Consensus\FlowerDelivery.Consensus.csproj" />
+    <ProjectReference Include="..\FlowerDelivery.PubSub\FlowerDelivery.PubSub.csproj" />
     <ProjectReference Include="..\FlowerDelivery.Shared\FlowerDelivery.Shared.csproj" />
   </ItemGroup>
 

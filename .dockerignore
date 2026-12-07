@@ -1,0 +1,9 @@
+**
+!NuGet.Config
+!FlowerDelivery.Server/
+!FlowerDelivery.Shared/
+!FlowerDelivery.Consensus/
+!FlowerDelivery.PubSub/
+**/bin
+**/obj
+**/*.user
