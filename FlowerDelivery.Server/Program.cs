@@ -30,7 +30,7 @@ app.UseStatusCodePages();
 await replication.InitializeAsync();
 app.Logger.LogInformation("APP_MODE={Mode}", builder.Configuration["APP_MODE"] ?? "default");
 
-app.MapGet("/", () => Results.Ok("Flower delivery server is running"))
+app.MapGet("/", () => Results.Ok("Flower delivery server is running (Lab 10)"))
     .WithSummary("Проверка доступности сервера");
 
 app.MapGet("/api/time", () => Results.Ok(new TimeResponse(DateTime.UtcNow)))

@@ -1,6 +1,7 @@
 param([Parameter(Mandatory)][string]$Image)
 
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 $namespace = 'flower-lab10'
 
 function Kube {
@@ -8,6 +9,7 @@ function Kube {
     if ($LASTEXITCODE) { throw "kubectl failed: $args" }
 }
 
+Kube version --client
 if (!(Kube get namespace $namespace --ignore-not-found -o name)) {
     Kube create namespace $namespace
 }

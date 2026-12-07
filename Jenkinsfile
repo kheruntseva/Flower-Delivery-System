@@ -10,6 +10,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+                bat 'git --version'
                 bat 'git log -1 --oneline'
             }
         }
@@ -40,6 +41,7 @@ pipeline {
                     def commit = bat(script: '@git rev-parse --short=12 HEAD', returnStdout: true).trim()
                     env.IMAGE = "flower-delivery-server:${env.BUILD_NUMBER}-${commit}"
                 }
+                bat 'docker info --format "{{.ServerVersion}} {{.OSType}}"'
                 bat 'docker build -t %IMAGE% .'
                 bat 'docker image inspect %IMAGE% --format "{{.Id}} {{.RepoTags}}"'
             }

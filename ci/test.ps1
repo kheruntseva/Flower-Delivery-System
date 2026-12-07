@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 $db = 'flower-ci-' + [guid]::NewGuid().ToString('N')
 $env:POSTGRES_PASSWORD = [guid]::NewGuid().ToString('N')
 $server = $null

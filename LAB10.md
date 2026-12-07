@@ -31,13 +31,25 @@
 
 Тестовый сервер и временная PostgreSQL запускаются на свободных локальных портах. После тестов процессы и временный контейнер удаляются. В целевой среде используется PostgreSQL из манифеста `postgres.yaml`, пароль создаётся в Kubernetes Secret. Docker Desktop с runtime `docker://` использует общие локальные образы Docker и одноузлового кластера. В Deployment стоит `imagePullPolicy: IfNotPresent`. Для отдельного кластера понадобится загрузка образа на узлы или доступный им реестр.
 
+## Запуски для показа
+
+| Запуск | Что открыть в Console Output |
+|---|---|
+| [№1](http://127.0.0.1:9090/job/Flower-Delivery-CI-CD/1/console) | Первый запуск. Ошибка окружения Git, устранена в скрипте запуска Jenkins |
+| [№2](http://127.0.0.1:9090/job/Flower-Delivery-CI-CD/2/console) | 68 успешных тестов и ошибка получения SHA в Package. Исправление читает SHA командой `git rev-parse` |
+| [№3](http://127.0.0.1:9090/job/Flower-Delivery-CI-CD/3/console) | Намеренно ошибочный Assert, 67 тестов прошли, один упал. Package и Deploy пропущены |
+| [№4](http://127.0.0.1:9090/job/Flower-Delivery-CI-CD/4/console) | Все этапы успешны. Образ `flower-delivery-server:4-4e970fff4307` собран по корневому Dockerfile, проверен через `docker image inspect` и развёрнут через Deployment `flower-delivery-server`, контейнер `server` |
+| [№5](http://127.0.0.1:9090/job/Flower-Delivery-CI-CD/5/console) | Эксперимент с неверным именем контейнера в Deploy |
+| [№6](http://127.0.0.1:9090/job/Flower-Delivery-CI-CD/6/console) | Восстановление конфигурации и обновление ответа API до `Flower delivery server is running (Lab 10)` |
+
 ## Показ на защите
 
 1. Покажи структуру репозитория, решение, настройки SCM задания, Jenkinsfile и Dockerfile. Jenkins исполняет этапы Pipeline и сохраняет их статус и Console Output.
 2. Открой успешный запуск. В Console Output сопоставь коммит Checkout, 68 тестов, тег образа и строку `successfully rolled out`. Dockerfile публикует сервер через .NET SDK и запускает его от пользователя `app` в образе ASP.NET Runtime.
 3. Покажи ошибочный запуск. В `FlowerShopServiceTests.cs` для `BookingRejectsNonPositiveQuantity` ожидаемый код `400` временно заменяется на `401`. После коммита и push нажми **Build Now**. `dotnet test` возвращает ненулевой код, поэтому `Test` получает статус ошибки, а `Package` и `Deploy` пропускаются. Восстанови проверку через `git revert <SHA ошибочного коммита>`, отправь изменение и повтори запуск.
-4. Для отдельного показа обновления исходников измени текст ответа `GET /` в `FlowerDelivery.Server/Program.cs`, сохранив фразу `Flower delivery server is running`, проверяемую интеграционным тестом. После push и **Build Now** сравни SHA, тег, Pod и ответ API с предыдущим запуском.
-5. Покажи клиент и журнал командами ниже. Клиент создаёт заказ, меняет состав букета и оформляет доставку. В интерактивном меню тот же сценарий запускает пункт 29.
+4. Покажи ошибку Deploy. В `ci/deploy.ps1` временно замени `"server=$Image"` на `"missing-server=$Image"`. Тесты проходят, образ собирается, но `kubectl set image` сообщает, что такого контейнера в манифесте нет. После эксперимента верни правильное имя.
+5. Для показа обновления исходников измени текст ответа `GET /` в `FlowerDelivery.Server/Program.cs`, сохранив фразу `Flower delivery server is running`, проверяемую интеграционным тестом. После push и **Build Now** сравни SHA, тег, Pod и ответ API с предыдущим запуском.
+6. Покажи клиент и журнал командами ниже. Клиент создаёт заказ, меняет состав букета и оформляет доставку. В интерактивном меню тот же сценарий запускает пункт 29.
 
 ```powershell
 kubectl -n flower-lab10 get 'deployments,pods,services' -o wide
