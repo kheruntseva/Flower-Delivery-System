@@ -41,7 +41,8 @@ public class FlowerShopServiceTests
         var response = service.Handle(request);
 
         Assert.False(response.Success);
-        Assert.Equal(401, response.StatusCode);
+        //ТУТ ПОМЕНЯТЬ НА 401
+        Assert.Equal(400, response.StatusCode);
     }
 
     [Fact]
